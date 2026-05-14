@@ -50,7 +50,7 @@ struct KeyboardTargets {
 KeyboardTargets keyboard_targets;
 
 PID_Init_Config_s leg_length_pid_conf = {
-    .Kp = 1500,
+    .Kp = 3500,
     .Ki = 10,
     .Kd = 30,
     .MaxOut = 5000,
@@ -174,8 +174,8 @@ LqrVector BuildLqrStates(const LegState& leg,
   return {{
       leg.kinematics.phi,
       leg.kinematics.phi_rate,
-      0.0,
-      0.0,
+      sensor_data.base_link.distance,
+      sensor_data.base_link.velocity,
       sensor_data.base_link.pitch,
       sensor_data.base_link.pitch_rate,
   }};
@@ -183,10 +183,10 @@ LqrVector BuildLqrStates(const LegState& leg,
 
 LqrVector BuildLqrTarget(const KeyboardTargets& keyboard_targets) {
   return {{
-      keyboard_targets.target_phi,
+      DegreesToRadians(90.0),//keyboard_targets.target_phi,
       0.0,
-      keyboard_targets.target_distance,
-      keyboard_targets.target_velocity,
+      0.0,//keyboard_targets.target_distance,
+      0.0,//keyboard_targets.target_velocity,
       0.0,
       0.0,
   }};
@@ -256,10 +256,10 @@ void BeforeStep(mjModel* m, mjData* d) {
   LqrTorqueOutput LQR_R =
       CalcLqrTorque(right_leg.leg_length, lqr_target, lqr_states_r);
  
-  VmcOutput T_r =  SerialVMC(-u_leg_length_r, LQR_R.hip_torque, right_leg.leg_length,
+  VmcOutput T_r =  SerialVMC(-u_leg_length_r, -LQR_R.hip_torque, right_leg.leg_length,
                            right_leg.phi, right_leg.hip_absolute,
                            right_leg.calf_absolute);
-  VmcOutput T_l =  SerialVMC(-u_leg_length_l, LQR_L.hip_torque, left_leg.leg_length,
+  VmcOutput T_l =  SerialVMC(-u_leg_length_l, -LQR_L.hip_torque, left_leg.leg_length,
                            left_leg.phi, left_leg.hip_absolute,
                            left_leg.calf_absolute);
   
@@ -267,8 +267,10 @@ void BeforeStep(mjModel* m, mjData* d) {
   Set_Val(m, d, "right_knee_motor", T_r.joint2_torque);
   Set_Val(m, d, "left_hip_motor", T_l.joint1_torque);
   Set_Val(m, d, "left_knee_motor", T_l.joint2_torque);
-  Set_Val(m, d, "right_wheel_motor", -LQR_R.wheel_torque);
-  Set_Val(m, d, "left_wheel_motor", -LQR_L.wheel_torque);
+  const double right_wheel_torque = LQR_R.wheel_torque;
+  const double left_wheel_torque = LQR_L.wheel_torque;
+  Set_Val(m, d, "right_wheel_motor", right_wheel_torque);
+  Set_Val(m, d, "left_wheel_motor", left_wheel_torque);
 
   // PlotLines("phi", "Phi Tracking", "%.1f deg",
   //           {{"target", RadiansToDegrees(target_phi)},
@@ -287,7 +289,12 @@ void BeforeStep(mjModel* m, mjData* d) {
     std::cout << RadiansToDegrees(right_leg.phi) << " LQR_R: hip "
               << LQR_R.hip_torque << ", wheel " << LQR_R.wheel_torque
               << " | LQR_L: hip " << LQR_L.hip_torque << ", wheel "
-              << LQR_L.wheel_torque << std::endl;
+              << LQR_L.wheel_torque << " | motor wheel R/L "
+              << right_wheel_torque << ", " << left_wheel_torque
+              << " | x " << sensor_data.base_link.distance << ", v "
+              << sensor_data.base_link.velocity << " | target "
+              << keyboard_targets.target_distance << ", "
+              << keyboard_targets.target_velocity << std::endl;
   }
   ++step_count;
   (void)m;

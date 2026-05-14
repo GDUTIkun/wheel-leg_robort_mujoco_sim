@@ -7,6 +7,10 @@
 namespace wheel_leg {
 
 struct BaseLinkState {
+  // Distance and velocity along the base frame x axis. Distance is integrated
+  // from the projected forward velocity so it can later be replaced by EKF.
+  double distance;
+  double velocity;
   double roll;
   double pitch;
   double yaw;

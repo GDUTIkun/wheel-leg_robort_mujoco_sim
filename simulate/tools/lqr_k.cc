@@ -11,7 +11,7 @@ std::array<double, 2> MultiplyNegativeGainByError(const LqrGain& gain,
   std::array<double, 2> output = {};
   for (int row = 0; row < 2; ++row) {
     for (int column = 0; column < 6; ++column) {
-      output[row] -= gain[row][column] * (target[column] - states[column]);
+      output[row] -= gain[row][column] * (states[column] - target[column]);
     }
   }
   return output;

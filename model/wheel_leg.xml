@@ -110,7 +110,7 @@
   <worldbody>
     <light name="top" pos="0 0 2"/>
 
-    <body name="base_body" pos="0 0 0.6">
+    <body name="base_body" pos="0 0 0.3">
       <freejoint/>
       <site name="base_frame" pos="0 0 0" size="0.02" rgba="1 0 0 1"/>
 
@@ -177,6 +177,7 @@
 
           <body name="left_wheel_body" pos="0.09885 -0.20207 0.04907">
             <joint name="left_wheel_joint" type="hinge" pos="0 0 0" axis="0 0 1"/>
+            <site name="left_wheel_site" pos="0.01615 -0.04732 0.01150" size="0.02" rgba="1 1 0 1"/>
             <geom type="mesh" mesh="zong_zhuang____left_wheel_1" mass="0.3431" class="left_wheel_default"/>
           </body> 
         </body>
@@ -234,6 +235,7 @@
         
           <body name="right_wheel_body" pos="0.12519 -0.18690 -0.04280">
             <joint name="right_wheel_joint" type="hinge" pos="0 0 0" axis="0 0 1"/>
+            <site name="right_wheel_site" pos="0.01615 -0.04732 0.01150" size="0.02" rgba="1 1 0 1"/>
             <geom type="mesh" mesh="zong_zhuang____right_wheel_1" mass="0.3431" class="right_wheel_default"/>
           </body>
         </body>
@@ -288,7 +290,7 @@
   </sensor> 
 
   <equality>
-    <weld body1="base_body" body2="world"/>
+    <!-- <weld body1="base_body" body2="world"/> -->
     <connect site1="left_connect2_site" site2="left_calf_site" />
     <connect site1="right_connect2_site" site2="right_calf_site" />
   </equality>

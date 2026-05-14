@@ -51,6 +51,12 @@ void UpdatePhiRate(LegKinematics* kinematics, double* previous_phi,
   *has_previous_phi = true;
 }
 
+double ComputeBaseForwardVelocity(const mjData* d, double yaw) {
+  const double forward_x = std::cos(yaw);
+  const double forward_y = std::sin(yaw);
+  return d->qvel[0] * forward_x + d->qvel[1] * forward_y;
+}
+
 EulerAngles QuaternionToEuler(const std::array<double, 4>& quat) {
   // MuJoCo framequat sensors return quaternions in w, x, y, z order.
   const double w = quat[0];
@@ -193,6 +199,7 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
   static bool has_previous_right_phi = false;
   static double previous_left_phi = 0.0;
   static double previous_right_phi = 0.0;
+  static double base_forward_distance = 0.0;
 
   RobotSensorData sensor_data = {};
 
@@ -201,6 +208,15 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
   const std::array<double, 3> base_accel = ReadVectorSensor(m, d, "base_accel");
   const EulerAngles base_euler = QuaternionToEuler(base_quat);
 
+  const double dt = m->opt.timestep;
+  const double base_forward_velocity =
+      m->nv > 1 ? ComputeBaseForwardVelocity(d, base_euler.yaw) : 0.0;
+  if (dt > 0.0) {
+    base_forward_distance += base_forward_velocity * dt;
+  }
+
+  sensor_data.base_link.distance = base_forward_distance;
+  sensor_data.base_link.velocity = base_forward_velocity;
   sensor_data.base_link.roll = base_euler.roll;
   sensor_data.base_link.pitch = base_euler.pitch;
   sensor_data.base_link.yaw = base_euler.yaw;
@@ -214,14 +230,16 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
   sensor_data.left_leg = AssembleLeftLegState(m, d);
   sensor_data.right_leg = AssembleRightLegState(m, d);
   UpdatePhiRate(&sensor_data.left_leg.kinematics, &previous_left_phi,
-                &has_previous_left_phi, m->opt.timestep);
+                &has_previous_left_phi, dt);
   UpdatePhiRate(&sensor_data.right_leg.kinematics, &previous_right_phi,
-                &has_previous_right_phi, m->opt.timestep);
+                &has_previous_right_phi, dt);
   return sensor_data;
 }
 
 void PrintSensors(const RobotSensorData& sensor_data) {
   std::cout << "[base]"
+            << " x=(" << sensor_data.base_link.distance << ", "
+            << sensor_data.base_link.velocity << ")"
             << " rpy_deg=("
             << RadiansToDegrees(sensor_data.base_link.roll) << ", "
             << RadiansToDegrees(sensor_data.base_link.pitch) << ", "

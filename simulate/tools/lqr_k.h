@@ -19,7 +19,7 @@ struct LqrTorqueOutput {
 // Output order matches MATLAB reshape(..., 2, 6): K[row][column].
 LqrGain LqrK(double leg_length);
 
-// Calculates wheel and hip torque as: output = -K * (target - states).
+// Calculates wheel and hip torque as: output = -K * (states - target).
 // Vector order: [phi, phi_rate, distance, velocity, pitch, pitch_rate].
 LqrTorqueOutput CalcLqrTorque(double leg_length, const LqrVector& target,
                               const LqrVector& states);
