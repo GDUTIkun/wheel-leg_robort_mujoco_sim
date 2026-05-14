@@ -1,43 +1,122 @@
 #include "sensor.h"
+#include "math_utils.h"
 
 #include <array>
 #include <cmath>
-#include <cstring>
 #include <iostream>
 
 namespace wheel_leg {
 namespace {
 
-struct SensorSpec {
-  const char* label;
-  const char* pos_sensor;
-  const char* vel_sensor;
-};
-
-constexpr double kPi = 3.14159265358979323846;
 constexpr double kLeftHipOffsetDeg = 143.944;
 constexpr double kRightHipOffsetDeg = 145.56;
 constexpr double kLeftKneeOffsetDeg = 26.04;
 constexpr double kRightKneeOffsetDeg = 33.843;
 
-double DegreesToRadians(double degrees) {
-  return degrees * kPi / 180.0;
+struct EulerAngles {
+  double roll;
+  double pitch;
+  double yaw;
+};
+
+JointState ReadJointState(const mjModel* m, const mjData* d,
+                          const char* pos_sensor_name,
+                          const char* vel_sensor_name) {
+  JointState state;
+  state.position = ReadScalarSensor(m, d, pos_sensor_name);
+  state.velocity = ReadScalarSensor(m, d, vel_sensor_name);
+  return state;
 }
 
-double RadiansToDegrees(double radians) {
-  return radians * 180.0 / kPi;
+EulerAngles QuaternionToEuler(const std::array<double, 4>& quat) {
+  // MuJoCo framequat sensors return quaternions in w, x, y, z order.
+  const double w = quat[0];
+  const double x = quat[1];
+  const double y = quat[2];
+  const double z = quat[3];
+
+  const double sinr_cosp = 2.0 * (w * x + y * z);
+  const double cosr_cosp = 1.0 - 2.0 * (x * x + y * y);
+
+  double sinp = 2.0 * (w * y - z * x);
+  if (sinp > 1.0) {
+    sinp = 1.0;
+  } else if (sinp < -1.0) {
+    sinp = -1.0;
+  }
+
+  const double siny_cosp = 2.0 * (w * z + x * y);
+  const double cosy_cosp = 1.0 - 2.0 * (y * y + z * z);
+
+  EulerAngles euler;
+  euler.roll = std::atan2(sinr_cosp, cosr_cosp);
+  euler.pitch = std::asin(sinp);
+  euler.yaw = std::atan2(siny_cosp, cosy_cosp);
+  return euler;
 }
 
-constexpr std::array<SensorSpec, 6> kTrackedJoints = {{
-    {"left_knee", "left_knee_encoder", "left_knee_encoder_vel"},
-    {"right_knee", "right_knee_encoder", "right_knee_encoder_vel"},
-    {"left_hip", "left_hip_encoder", "left_hip_encoder_vel"},
-    {"right_hip", "right_hip_encoder", "right_hip_encoder_vel"},
-    // {"left_wheel", "left_wheel_encoder", "left_wheel_encoder_vel"},
-    // {"right_wheel", "right_wheel_encoder", "right_wheel_encoder_vel"},
-    {"left_calf", "left_calf_encoder", "left_calf_encoder_vel"},
-    {"right_calf", "right_calf_encoder", "right_calf_encoder_vel"},
-}};
+LegKinematics ComputeLegKinematics(double hip_absolute,
+                                   double knee_absolute,
+                                   double calf_absolute) {
+  constexpr double kL1 = 0.18;
+  constexpr double kL2 = 0.225;
+
+  const double theta_l2 = hip_absolute + calf_absolute - kPi;
+  const double x = kL1 * std::cos(hip_absolute) + kL2 * std::cos(theta_l2);
+  const double y_clockwise =
+      kL1 * std::sin(hip_absolute) + kL2 * std::sin(theta_l2);
+
+  LegKinematics output;
+  output.hip_absolute = hip_absolute;
+  output.knee_absolute = knee_absolute;
+  output.calf_absolute = calf_absolute;
+  output.leg_length = std::sqrt(x * x + y_clockwise * y_clockwise);
+  output.phi = std::atan2(y_clockwise, x);
+  return output;
+}
+
+LegState AssembleLeftLegState(const mjModel* m, const mjData* d) {
+  LegState leg;
+  leg.hip = ReadJointState(m, d, "left_hip_encoder", "left_hip_encoder_vel");
+  leg.knee = ReadJointState(m, d, "left_knee_encoder", "left_knee_encoder_vel");
+  leg.wheel =
+      ReadJointState(m, d, "left_wheel_encoder", "left_wheel_encoder_vel");
+  leg.calf = ReadJointState(m, d, "left_calf_encoder", "left_calf_encoder_vel");
+
+  const double hip_absolute = leg.hip.position + DegreesToRadians(kLeftHipOffsetDeg);
+  const double knee_absolute =
+      leg.hip.position + leg.knee.position + DegreesToRadians(kLeftKneeOffsetDeg);
+  const double calf_absolute =
+      kPi - DegreesToRadians(kLeftHipOffsetDeg) + leg.knee.position +
+      DegreesToRadians(kLeftKneeOffsetDeg);
+
+  leg.kinematics =
+      ComputeLegKinematics(hip_absolute, knee_absolute, calf_absolute);
+  return leg;
+}
+
+LegState AssembleRightLegState(const mjModel* m, const mjData* d) {
+  LegState leg;
+  leg.hip = ReadJointState(m, d, "right_hip_encoder", "right_hip_encoder_vel");
+  leg.knee =
+      ReadJointState(m, d, "right_knee_encoder", "right_knee_encoder_vel");
+  leg.wheel =
+      ReadJointState(m, d, "right_wheel_encoder", "right_wheel_encoder_vel");
+  leg.calf =
+      ReadJointState(m, d, "right_calf_encoder", "right_calf_encoder_vel");
+
+  const double hip_absolute =
+      leg.hip.position + DegreesToRadians(kRightHipOffsetDeg);
+  const double knee_absolute =
+      leg.hip.position + leg.knee.position + DegreesToRadians(kRightKneeOffsetDeg);
+  const double calf_absolute =
+      kPi - DegreesToRadians(kRightHipOffsetDeg) + leg.knee.position +
+      DegreesToRadians(kRightKneeOffsetDeg);
+
+  leg.kinematics =
+      ComputeLegKinematics(hip_absolute, knee_absolute, calf_absolute);
+  return leg;
+}
 
 }  // namespace
 
@@ -51,56 +130,98 @@ double ReadScalarSensor(const mjModel* m, const mjData* d,
   return d->sensordata[m->sensor_adr[id]];
 }
 
-double GetAbsoluteJointAngle(const mjModel* m, const mjData* d,
-                             const char* joint_name) {
-  const double left_hip = ReadScalarSensor(m, d, "left_hip_encoder");
-  const double right_hip = ReadScalarSensor(m, d, "right_hip_encoder");
-  const double left_knee = ReadScalarSensor(m, d, "left_knee_encoder");
-  const double right_knee = ReadScalarSensor(m, d, "right_knee_encoder");
-
-  if (std::strcmp(joint_name, "left_hip_joint") == 0) {
-    return left_hip + DegreesToRadians(kLeftHipOffsetDeg);
-  }
-  if (std::strcmp(joint_name, "right_hip_joint") == 0) {
-    return right_hip + DegreesToRadians(kRightHipOffsetDeg);
-  }
-  if (std::strcmp(joint_name, "left_knee_joint") == 0) {
-    return left_hip + left_knee + DegreesToRadians(kLeftKneeOffsetDeg);
-  }
-  if (std::strcmp(joint_name, "right_knee_joint") == 0) {
-    return right_hip + right_knee + DegreesToRadians(kRightKneeOffsetDeg);
-  }
-  if (std::strcmp(joint_name, "left_calf_joint") == 0) {
-    return kPi - DegreesToRadians(kLeftHipOffsetDeg)
-           + left_knee + DegreesToRadians(kLeftKneeOffsetDeg);
-  }
-  if (std::strcmp(joint_name, "right_calf_joint") == 0) {
-    return  kPi  - DegreesToRadians(kRightHipOffsetDeg)
-           + right_knee + DegreesToRadians(kRightKneeOffsetDeg);
+std::array<double, 4> ReadQuaternionSensor(const mjModel* m, const mjData* d,
+                                           const char* sensor_name) {
+  std::array<double, 4> values = {0.0, 0.0, 0.0, 1.0};
+  const int id = mj_name2id(m, mjOBJ_SENSOR, sensor_name);
+  if (id < 0) {
+    std::cout << " [missing:" << sensor_name << "]";
+    return values;
   }
 
-  std::cout << " [unknown-joint:" << joint_name << "]";
-  return 0.0;
+  const int adr = m->sensor_adr[id];
+  const int dim = m->sensor_dim[id];
+  for (int i = 0; i < dim && i < static_cast<int>(values.size()); ++i) {
+    values[i] = d->sensordata[adr + i];
+  }
+  return values;
+}
+
+std::array<double, 3> ReadVectorSensor(const mjModel* m, const mjData* d,
+                                       const char* sensor_name) {
+  std::array<double, 3> values = {0.0, 0.0, 0.0};
+  const int id = mj_name2id(m, mjOBJ_SENSOR, sensor_name);
+  if (id < 0) {
+    std::cout << " [missing:" << sensor_name << "]";
+    return values;
+  }
+
+  const int adr = m->sensor_adr[id];
+  const int dim = m->sensor_dim[id];
+  for (int i = 0; i < dim && i < static_cast<int>(values.size()); ++i) {
+    values[i] = d->sensordata[adr + i];
+  }
+  return values;
+}
+
+RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
+  RobotSensorData sensor_data = {};
+
+  const std::array<double, 4> base_quat = ReadQuaternionSensor(m, d, "base_quat");
+  const std::array<double, 3> base_gyro = ReadVectorSensor(m, d, "base_gyro");
+  const std::array<double, 3> base_accel = ReadVectorSensor(m, d, "base_accel");
+  const EulerAngles base_euler = QuaternionToEuler(base_quat);
+
+  sensor_data.base_link.roll = base_euler.roll;
+  sensor_data.base_link.pitch = base_euler.pitch;
+  sensor_data.base_link.yaw = base_euler.yaw;
+  sensor_data.base_link.roll_rate = base_gyro[0];
+  sensor_data.base_link.pitch_rate = base_gyro[1];
+  sensor_data.base_link.yaw_rate = base_gyro[2];
+  sensor_data.base_link.accel_x = base_accel[0];
+  sensor_data.base_link.accel_y = base_accel[1];
+  sensor_data.base_link.accel_z = base_accel[2];
+
+  sensor_data.left_leg = AssembleLeftLegState(m, d);
+  sensor_data.right_leg = AssembleRightLegState(m, d);
+  return sensor_data;
+}
+
+void PrintSensors(const RobotSensorData& sensor_data) {
+  std::cout << "[base]"
+            << " rpy_deg=("
+            << RadiansToDegrees(sensor_data.base_link.roll) << ", "
+            << RadiansToDegrees(sensor_data.base_link.pitch) << ", "
+            << RadiansToDegrees(sensor_data.base_link.yaw) << ")"
+            << " gyro=("
+            << RadiansToDegrees(sensor_data.base_link.roll_rate) << ", "
+            << RadiansToDegrees(sensor_data.base_link.pitch_rate) << ", "
+            << RadiansToDegrees(sensor_data.base_link.yaw_rate) << ")";
+
+  std::cout << " [left]"
+            << " hip=(" << RadiansToDegrees(sensor_data.left_leg.hip.position)
+            << ", " << RadiansToDegrees(sensor_data.left_leg.hip.velocity) << ")"
+            << " knee=(" << RadiansToDegrees(sensor_data.left_leg.knee.position)
+            << ", " << RadiansToDegrees(sensor_data.left_leg.knee.velocity) << ")"
+            << " wheel=(" << RadiansToDegrees(sensor_data.left_leg.wheel.position)
+            << ", " << RadiansToDegrees(sensor_data.left_leg.wheel.velocity) << ")"
+            << " phi=" << RadiansToDegrees(sensor_data.left_leg.kinematics.phi)
+            << " L0=" << sensor_data.left_leg.kinematics.leg_length;
+
+  std::cout << " [right]"
+            << " hip=(" << RadiansToDegrees(sensor_data.right_leg.hip.position)
+            << ", " << RadiansToDegrees(sensor_data.right_leg.hip.velocity) << ")"
+            << " knee=(" << RadiansToDegrees(sensor_data.right_leg.knee.position)
+            << ", " << RadiansToDegrees(sensor_data.right_leg.knee.velocity) << ")"
+            << " wheel=(" << RadiansToDegrees(sensor_data.right_leg.wheel.position)
+            << ", " << RadiansToDegrees(sensor_data.right_leg.wheel.velocity) << ")"
+            << " phi=" << RadiansToDegrees(sensor_data.right_leg.kinematics.phi)
+            << " L0=" << sensor_data.right_leg.kinematics.leg_length;
+  std::cout << std::endl;
 }
 
 void PrintSensors(const mjModel* m, const mjData* d) {
-  std::cout << "[joint]";
-  // for (const auto& joint : kTrackedJoints) {
-  //   const double pos = ReadScalarSensor(m, d, joint.pos_sensor);
-  //   const double vel = ReadScalarSensor(m, d, joint.vel_sensor);
-  //   std::cout << " " << joint.label
-  //             << "(q=" << RadiansToDegrees(pos)
-  //             << ", dq=" << RadiansToDegrees(vel) << ")";
-  // }
-
-  std::cout << " [chain]"
-            << " left_hip_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "left_hip_joint"))
-            << " right_hip_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "right_hip_joint"))
-            << " left_knee_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "left_knee_joint"))
-            << " right_knee_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "right_knee_joint"))
-            << " left_calf_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "left_calf_joint"))
-            << " right_calf_abs=" << RadiansToDegrees(GetAbsoluteJointAngle(m, d, "right_calf_joint"));
-  std::cout << std::endl;
+  PrintSensors(AssembleSensorData(m, d));
 }
 
 }  // namespace wheel_leg

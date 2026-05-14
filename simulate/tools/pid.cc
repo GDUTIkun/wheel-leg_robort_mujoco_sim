@@ -1,12 +1,10 @@
 /**
- * @file controller.c
+ * @file controller.cc
  * @author wanghongxi
  * @author modified by neozng
- * @brief  PID控制器定义
+ * @brief PID controller definition
  * @version beta
  * @date 2022-11-01
- *
- * @copyrightCopyright (c) 2022 HNU YueLu EC all rights reserved
  */
 #include "pid.h"
 
@@ -121,7 +119,7 @@ void PIDInit(PIDInstance *pid, PID_Init_Config_s *config)
  */
 float PIDCalculate(PIDInstance *pid, float measure, float ref)
 {
-    pid->dt = 0.002; // 获取两次pid计算的时间间隔,用于积分和微分
+    pid->dt = 0.002f; // 获取两次pid计算的时间间隔,用于积分和微分
 
     // 保存上次的测量值和误差,计算当前error
     pid->Measure = measure;
@@ -152,7 +150,7 @@ float PIDCalculate(PIDInstance *pid, float measure, float ref)
         if (pid->Improve & PID_Integral_Limit)
             f_Integral_Limit(pid);
 
-        pid->Iout += pid->ITerm;                         // 累加积分
+        pid->Iout += pid->ITerm;                          // 累加积分
         pid->Output = pid->Pout + pid->Iout + pid->Dout; // 计算输出
 
         // 输出滤波
@@ -177,5 +175,3 @@ float PIDCalculate(PIDInstance *pid, float measure, float ref)
 
     return pid->Output;
 }
-
-

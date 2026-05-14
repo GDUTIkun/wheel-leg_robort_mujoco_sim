@@ -84,12 +84,12 @@ clean: CMakeFiles/wheel_leg_simulate.dir/clean
 CMakeFiles/wheel_leg_simulate.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11 "Built target wheel_leg_simulate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 "Built target wheel_leg_simulate"
 .PHONY : CMakeFiles/wheel_leg_simulate.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/wheel_leg_simulate.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start D:\mujuco_learn\wheel_leg\build-win\CMakeFiles 11
+	$(CMAKE_COMMAND) -E cmake_progress_start D:\mujuco_learn\wheel_leg\build-win\CMakeFiles 15
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/wheel_leg_simulate.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start D:\mujuco_learn\wheel_leg\build-win\CMakeFiles 0
 .PHONY : CMakeFiles/wheel_leg_simulate.dir/rule
@@ -101,7 +101,7 @@ wheel_leg_simulate: CMakeFiles/wheel_leg_simulate.dir/rule
 # codegen rule for target.
 CMakeFiles/wheel_leg_simulate.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11 "Finished codegen for target wheel_leg_simulate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 "Finished codegen for target wheel_leg_simulate"
 .PHONY : CMakeFiles/wheel_leg_simulate.dir/codegen
 
 # clean rule for target.

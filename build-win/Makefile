@@ -272,29 +272,125 @@ tools/actuator.cc.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/actuator.cc.s
 .PHONY : tools/actuator.cc.s
 
-tools/phi_l0.obj: tools/phi_l0.cc.obj
-.PHONY : tools/phi_l0.obj
+tools/ekf.obj: tools/ekf.cc.obj
+.PHONY : tools/ekf.obj
 
 # target to build an object file
-tools/phi_l0.cc.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj
-.PHONY : tools/phi_l0.cc.obj
+tools/ekf.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj
+.PHONY : tools/ekf.cc.obj
 
-tools/phi_l0.i: tools/phi_l0.cc.i
-.PHONY : tools/phi_l0.i
+tools/ekf.i: tools/ekf.cc.i
+.PHONY : tools/ekf.i
 
 # target to preprocess a source file
-tools/phi_l0.cc.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.i
-.PHONY : tools/phi_l0.cc.i
+tools/ekf.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.i
+.PHONY : tools/ekf.cc.i
 
-tools/phi_l0.s: tools/phi_l0.cc.s
-.PHONY : tools/phi_l0.s
+tools/ekf.s: tools/ekf.cc.s
+.PHONY : tools/ekf.s
 
 # target to generate assembly for a file
-tools/phi_l0.cc.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.s
-.PHONY : tools/phi_l0.cc.s
+tools/ekf.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.s
+.PHONY : tools/ekf.cc.s
+
+tools/lqr_k.obj: tools/lqr_k.cc.obj
+.PHONY : tools/lqr_k.obj
+
+# target to build an object file
+tools/lqr_k.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj
+.PHONY : tools/lqr_k.cc.obj
+
+tools/lqr_k.i: tools/lqr_k.cc.i
+.PHONY : tools/lqr_k.i
+
+# target to preprocess a source file
+tools/lqr_k.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.i
+.PHONY : tools/lqr_k.cc.i
+
+tools/lqr_k.s: tools/lqr_k.cc.s
+.PHONY : tools/lqr_k.s
+
+# target to generate assembly for a file
+tools/lqr_k.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.s
+.PHONY : tools/lqr_k.cc.s
+
+tools/math_utils.obj: tools/math_utils.cc.obj
+.PHONY : tools/math_utils.obj
+
+# target to build an object file
+tools/math_utils.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj
+.PHONY : tools/math_utils.cc.obj
+
+tools/math_utils.i: tools/math_utils.cc.i
+.PHONY : tools/math_utils.i
+
+# target to preprocess a source file
+tools/math_utils.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.i
+.PHONY : tools/math_utils.cc.i
+
+tools/math_utils.s: tools/math_utils.cc.s
+.PHONY : tools/math_utils.s
+
+# target to generate assembly for a file
+tools/math_utils.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.s
+.PHONY : tools/math_utils.cc.s
+
+tools/pid.obj: tools/pid.cc.obj
+.PHONY : tools/pid.obj
+
+# target to build an object file
+tools/pid.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj
+.PHONY : tools/pid.cc.obj
+
+tools/pid.i: tools/pid.cc.i
+.PHONY : tools/pid.i
+
+# target to preprocess a source file
+tools/pid.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.i
+.PHONY : tools/pid.cc.i
+
+tools/pid.s: tools/pid.cc.s
+.PHONY : tools/pid.s
+
+# target to generate assembly for a file
+tools/pid.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.s
+.PHONY : tools/pid.cc.s
+
+tools/plotter.obj: tools/plotter.cc.obj
+.PHONY : tools/plotter.obj
+
+# target to build an object file
+tools/plotter.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj
+.PHONY : tools/plotter.cc.obj
+
+tools/plotter.i: tools/plotter.cc.i
+.PHONY : tools/plotter.i
+
+# target to preprocess a source file
+tools/plotter.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.i
+.PHONY : tools/plotter.cc.i
+
+tools/plotter.s: tools/plotter.cc.s
+.PHONY : tools/plotter.s
+
+# target to generate assembly for a file
+tools/plotter.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\wheel_leg_simulate.dir\build.make CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.s
+.PHONY : tools/plotter.cc.s
 
 tools/sensor.obj: tools/sensor.cc.obj
 .PHONY : tools/sensor.obj
@@ -395,9 +491,21 @@ help:
 	@echo ... tools/actuator.obj
 	@echo ... tools/actuator.i
 	@echo ... tools/actuator.s
-	@echo ... tools/phi_l0.obj
-	@echo ... tools/phi_l0.i
-	@echo ... tools/phi_l0.s
+	@echo ... tools/ekf.obj
+	@echo ... tools/ekf.i
+	@echo ... tools/ekf.s
+	@echo ... tools/lqr_k.obj
+	@echo ... tools/lqr_k.i
+	@echo ... tools/lqr_k.s
+	@echo ... tools/math_utils.obj
+	@echo ... tools/math_utils.i
+	@echo ... tools/math_utils.s
+	@echo ... tools/pid.obj
+	@echo ... tools/pid.i
+	@echo ... tools/pid.s
+	@echo ... tools/plotter.obj
+	@echo ... tools/plotter.i
+	@echo ... tools/plotter.s
 	@echo ... tools/sensor.obj
 	@echo ... tools/sensor.i
 	@echo ... tools/sensor.s

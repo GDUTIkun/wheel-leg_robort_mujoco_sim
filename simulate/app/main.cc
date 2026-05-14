@@ -574,6 +574,7 @@ int main(int argc, char** argv) {
       std::make_unique<mj::GlfwAdapter>(),
       &cam, &opt, &pert, /* is_passive = */ false
   );
+  wheel_leg::SetSimulateHandle(sim.get());
 
   const char* filename = nullptr;
   std::string default_filename;

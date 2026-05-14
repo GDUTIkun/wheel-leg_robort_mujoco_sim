@@ -3,8 +3,13 @@
 
 #include <mujoco/mujoco.h>
 
+namespace mujoco {
+class Simulate;
+}
+
 namespace wheel_leg {
 
+void SetSimulateHandle(mujoco::Simulate* sim);
 void OnModelLoaded(mjModel* m, mjData* d);
 void BeforeStep(mjModel* m, mjData* d);
 void AfterStep(const mjModel* m, const mjData* d);

@@ -2,7 +2,7 @@
 <mujoco model="wheel_leg">
   <compiler angle="radian" meshdir="assets"/>
 
-  <option gravity="0 0 0"/>
+  <option gravity="0 0 -9.81"/>
 
   <asset>
   <!-- base -->
@@ -114,7 +114,7 @@
       <freejoint/>
       <site name="base_frame" pos="0 0 0" size="0.02" rgba="1 0 0 1"/>
 
-      <geom type="mesh" mesh="zong_zhuang____base_1__di_ban__1" mass="0.2000" class="base_default"/>
+      <geom type="mesh" mesh="zong_zhuang____base_1__di_ban__1" mass="0.237" class="base_default"/>
       <geom type="mesh" mesh="zong_zhuang____base_1__dian_chi__1" mass="0.5210" class="base_default"/>
       <geom type="mesh" mesh="zong_zhuang____base_1__dian_chi__2" mass="0.5210" class="base_default"/>
       <geom type="mesh" mesh="zong_zhuang____base_1__zhou_cheng_zhi_zuo_16_46_48_m6_1" mass="0.0700" class="base_default"/>
@@ -248,14 +248,11 @@
     <motor name="right_hip_motor" joint="right_hip_joint" gear="1"
       ctrllimited="true" ctrlrange="-40 40"/>
 
-    <position name="left_knee_position" joint="left_knee_joint" kp="10" kv="0.1"
-      ctrllimited="true" ctrlrange="-1.57 1.57"
-      forcelimited="true" forcerange="-40 40"/>
     <motor name="left_knee_motor" joint="left_knee_joint" gear="1"
-      ctrllimited="true" ctrlrange="-40 40"/>
+      ctrllimited="true" ctrlrange="-2 2"/>
 
     <motor name="right_knee_motor" joint="right_knee_joint" gear="1"
-      ctrllimited="true" ctrlrange="-40 40"/>
+      ctrllimited="true" ctrlrange="-2 2"/>
 
     <motor name="left_wheel_motor" joint="left_wheel_joint" gear="1"
       ctrllimited="true" ctrlrange="-20 20"/>

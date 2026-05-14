@@ -234,8 +234,12 @@ add_executable(wheel_leg_simulate
   wheel_leg/wheel_leg_hooks.cc
   tools/sensor.cc
   tools/actuator.cc
+  tools/ekf.cc
+  tools/lqr_k.cc
+  tools/pid.cc
+  tools/plotter.cc
+  tools/math_utils.cc
   tools/vmc.cc
-  tools/phi_l0.cc
 )
 
 target_include_directories(wheel_leg_simulate PRIVATE

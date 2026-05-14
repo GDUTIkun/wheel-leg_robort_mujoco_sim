@@ -1,29 +1,62 @@
 #include "wheel_leg_hooks.h"
+#include "simulate.h"
 #include "sensor.h"
+#include "plotter.h"
 #include "vmc.h"
-#include "phi_l0.h"
+#include "math_utils.h"
 #include "pid.h"
+#include "actuator.h"
 
+#include <algorithm>
+#include <chrono>
 #include <iostream>
 
 namespace wheel_leg {
 namespace {
 
-constexpr double kPi = 3.14159265358979323846;
+constexpr double kDefaultTargetPhiDeg = 90.0;
+constexpr double kDefaultTargetLegLength = 0.25;
+constexpr double kMinTargetLegLength = 0.14;
+constexpr double kMaxTargetLegLength = 0.35;
+constexpr double kMaxTargetVelocity = 2.5;
+constexpr double kDefaultTurnRate = 3.5;
+constexpr double kVelocityDampingPerStep = 0.02;
+constexpr double kKeyboardHoldSeconds = 0.15;
+
+// The values below are intentionally easy to tweak after on-robot or in-sim
+// testing. Keyboard feel depends heavily on the final controller bandwidth and
+// model scaling, so these should be adjusted according to actual control
+// response instead of treated as fixed constants.
+constexpr double kVelocityStepPerKeypress = 0.03;
+constexpr double kLegLengthStepPerKeypress = 0.002;
+
+mujoco::Simulate* g_sim = nullptr;
 
 PIDInstance leglen_pid_l;
 PIDInstance phi_pid_l;
+PIDInstance leglen_pid_r;
+PIDInstance phi_pid_r;
 bool pid_initialized = false;
 
+struct KeyboardTargets {
+  double target_velocity = 0.0;
+  double target_yaw_rate = 0.0;
+  double target_distance = 0.0;
+  double target_leg_length = kDefaultTargetLegLength;
+  double target_phi = DegreesToRadians(kDefaultTargetPhiDeg);
+};
+
+KeyboardTargets keyboard_targets;
+
 PID_Init_Config_s leg_length_pid_conf = {
-    .Kp = 4000,
-    .Kd = 200,
-    .Ki = 500,
-    .MaxOut = 60,
+    .Kp = 700,
+    .Ki = 5,
+    .Kd = 10,
+    .MaxOut = 1000,
     .DeadBand = 0.0001f,
-    .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral |
-               PID_DerivativeFilter | PID_Derivative_On_Measurement,
-    .IntegralLimit = 20,
+    .Improve = static_cast<PID_Improvement_e>(
+        PID_ChangingIntegrationRate | PID_DerivativeFilter | PID_Derivative_On_Measurement),
+    .IntegralLimit = 50,
     .CoefA = 0.005,
     .CoefB = 0.01,
     .Output_LPF_RC = 0.0f,
@@ -31,26 +64,116 @@ PID_Init_Config_s leg_length_pid_conf = {
 };
 
 PID_Init_Config_s phi_pid_conf = {
-    .Kp = 4000,
-    .Kd = 200,
-    .Ki = 500,
-    .MaxOut = 60,
+    .Kp = 15,
+    .Ki = 0.1,
+    .Kd = 0.9,
+    .MaxOut = 50,
     .DeadBand = 0.0001f,
-    .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral |
-               PID_DerivativeFilter | PID_Derivative_On_Measurement,
-    .IntegralLimit = 20,
-    .CoefA = 0.005,
-    .CoefB = 0.01,
+    .Improve = static_cast<PID_Improvement_e>(
+        PID_Trapezoid_Intergral | PID_DerivativeFilter | PID_Derivative_On_Measurement),
+    .IntegralLimit = 500,
     .Output_LPF_RC = 0.0f,
     .Derivative_LPF_RC = 0.01,
 };
 
-double RadiansToDegrees(double radians) {
-  return radians * 180.0 / kPi;
+double Clamp(double value, double min_value, double max_value) {
+  if (value < min_value) {
+    return min_value;
+  }
+  if (value > max_value) {
+    return max_value;
+  }
+  return value;
+}
+
+double SecondsSinceKeyEvent() {
+  if (g_sim == nullptr) {
+    return 1e9;
+  }
+
+  const auto now = mujoco::Simulate::Clock::now();
+  const double now_seconds =
+      std::chrono::duration<double>(now.time_since_epoch()).count();
+  return now_seconds - g_sim->uistate.keytime;
+}
+
+int GetActiveKeyboardKey() {
+  if (g_sim == nullptr) {
+    return 0;
+  }
+  if (g_sim->uistate.type != mjEVENT_KEY) {
+    return 0;
+  }
+  if (SecondsSinceKeyEvent() > kKeyboardHoldSeconds) {
+    return 0;
+  }
+  return g_sim->uistate.key;
+}
+
+void ApplyKeyboardControl(double dt) {
+  const int key = GetActiveKeyboardKey();
+
+  switch (key) {
+    case 'W':
+      // Tune kVelocityStepPerKeypress after testing if forward response feels
+      // too weak or too aggressive.
+      keyboard_targets.target_velocity += kVelocityStepPerKeypress;
+      break;
+    case 'S':
+      // Tune kVelocityStepPerKeypress after testing if reverse response feels
+      // too weak or too aggressive.
+      keyboard_targets.target_velocity -= kVelocityStepPerKeypress;
+      break;
+    case 'A':
+      // Tune kDefaultTurnRate after testing once yaw control is connected.
+      keyboard_targets.target_yaw_rate = kDefaultTurnRate;
+      break;
+    case 'D':
+      // Tune kDefaultTurnRate after testing once yaw control is connected.
+      keyboard_targets.target_yaw_rate = -kDefaultTurnRate;
+      break;
+    case 'Q':
+      // Tune kLegLengthStepPerKeypress in simulation to get a usable leg
+      // length adjustment speed without making the chassis bounce.
+      keyboard_targets.target_leg_length += kLegLengthStepPerKeypress;
+      break;
+    case 'E':
+      // Tune kLegLengthStepPerKeypress in simulation to get a usable leg
+      // length adjustment speed without making the chassis bounce.
+      keyboard_targets.target_leg_length -= kLegLengthStepPerKeypress;
+      break;
+    case 'F':
+      keyboard_targets.target_leg_length = kDefaultTargetLegLength;
+      break;
+    default:
+      if (keyboard_targets.target_velocity > 0.0) {
+        keyboard_targets.target_velocity =
+            std::max(0.0, keyboard_targets.target_velocity -
+                              kVelocityDampingPerStep * dt / 0.01);
+      } else if (keyboard_targets.target_velocity < 0.0) {
+        keyboard_targets.target_velocity =
+            std::min(0.0, keyboard_targets.target_velocity +
+                              kVelocityDampingPerStep * dt / 0.01);
+      }
+      keyboard_targets.target_yaw_rate = 0.0;
+      break;
+  }
+
+  keyboard_targets.target_leg_length = Clamp(
+      keyboard_targets.target_leg_length, kMinTargetLegLength,
+      kMaxTargetLegLength);
+  keyboard_targets.target_velocity = Clamp(
+      keyboard_targets.target_velocity, -kMaxTargetVelocity,
+      kMaxTargetVelocity);
+  keyboard_targets.target_distance += keyboard_targets.target_velocity * dt;
 }
 
 }  // namespace
 
+void SetSimulateHandle(mujoco::Simulate* sim) {
+  g_sim = sim;
+  SetPlotSimulateHandle(sim);
+}
 
 void OnModelLoaded(mjModel* m, mjData* d) {
   std::cout << "wheel_leg simulate ready: nq=" << m->nq << ", nv=" << m->nv
@@ -61,12 +184,19 @@ void OnModelLoaded(mjModel* m, mjData* d) {
     d->ctrl[i] = 0.0;
   }
 
+  //Init
   PIDInit(&leglen_pid_l, &leg_length_pid_conf);
   PIDInit(&phi_pid_l, &phi_pid_conf);
+  PIDInit(&leglen_pid_r, &leg_length_pid_conf);
+  PIDInit(&phi_pid_r, &phi_pid_conf);
   pid_initialized = true;
+  keyboard_targets = KeyboardTargets();
+  ResetPlots();
 
   std::cout << "Open the right-side Control panel in simulate UI and drag the"
             << " actuator sliders to change torque." << std::endl;
+  std::cout << "Keyboard: W/S speed target, A/D yaw-rate target, Q/E leg "
+            << "length, F reset leg length." << std::endl;
 }
 
 void BeforeStep(mjModel* m, mjData* d) {
@@ -75,7 +205,56 @@ void BeforeStep(mjModel* m, mjData* d) {
   if (!pid_initialized) {
     return;
   }
+  ApplyKeyboardControl(m->opt.timestep);
+  const RobotSensorData sensor_data = AssembleSensorData(m, d);
+  const LegKinematics& right_leg = sensor_data.right_leg.kinematics;
+  const LegKinematics& left_leg = sensor_data.left_leg.kinematics;
+  // const double target_phi = keyboard_targets.target_phi;
+  // const double target_leg_length = keyboard_targets.target_leg_length;
+  const double target_phi = DegreesToRadians(90.0);
+  const double target_leg_length = 0.25;
 
+  float u_phi_r = PIDCalculate(&phi_pid_r, right_leg.phi, target_phi);
+  float u_leg_length_r = PIDCalculate(&leglen_pid_r, right_leg.leg_length,
+                                     target_leg_length);
+  float u_phi_l = PIDCalculate(&phi_pid_l, left_leg.phi, target_phi);
+  float u_leg_length_l = PIDCalculate(&leglen_pid_l, left_leg.leg_length,
+                                     target_leg_length); 
+  VmcOutput T_r =  SerialVMC(-u_leg_length_r, u_phi_r, right_leg.leg_length,
+                           right_leg.phi, right_leg.hip_absolute,
+                           right_leg.calf_absolute);
+  VmcOutput T_l =  SerialVMC(-u_leg_length_l, u_phi_l, left_leg.leg_length,
+                           left_leg.phi, left_leg.hip_absolute,
+                           left_leg.calf_absolute);
+  Set_Val(m, d, "right_hip_motor", T_r.joint1_torque);
+  Set_Val(m, d, "right_knee_motor", T_r.joint2_torque);
+  Set_Val(m, d, "left_hip_motor", T_l.joint1_torque);
+  Set_Val(m, d, "left_knee_motor", T_l.joint2_torque);
+
+  PlotLines("phi", "Phi Tracking", "%.1f deg",
+            {{"target", RadiansToDegrees(target_phi)},
+             {"current", RadiansToDegrees(right_leg.phi)}});
+
+  PlotLines("leg_length", "Leg Length Tracking", "%.3f m",
+            {{"target", target_leg_length},
+             {"current", right_leg.leg_length}});
+  PlotLines("keyboard_targets", "Keyboard Targets", "%.3f",
+            {{"target_v", keyboard_targets.target_velocity},
+             {"target_wz", keyboard_targets.target_yaw_rate},
+             {"target_len", keyboard_targets.target_leg_length}});
+
+
+  std::cout << "right_leg_phi_l0: " << right_leg.leg_length << ", "
+            << RadiansToDegrees(right_leg.phi) << ", "
+            << "target_phi: " << RadiansToDegrees(target_phi) << ", "
+            << "target_leg_length: " << target_leg_length << ", "
+            << "target_v: " << keyboard_targets.target_velocity << ", "
+            << "target_wz: " << keyboard_targets.target_yaw_rate << ", "
+            << "u_leg_length_r: " << u_leg_length_r << ", "
+            << "u_phi_r: " << u_phi_r << ", "
+            << "u_leg_length_l: " << u_leg_length_l << ", "
+            << "u_phi_l: " << u_phi_l
+            << std::endl;
   (void)m;
   (void)d;
 }
@@ -85,12 +264,7 @@ void AfterStep(const mjModel* m, const mjData* d) {
   if (step_count % 120 == 0) {
     
     // PrintSensors(m, d)
-  double theta1 = GetAbsoluteJointAngle(m, d, "right_hip_joint");
-  double theta2 = GetAbsoluteJointAngle(m, d, "right_calf_joint");
-  PhiL0Output right_leg_phi_l0 = ComputePhiL0(theta1, theta2);
-
-  std::cout << "right_leg_phi_l0: " << right_leg_phi_l0.leg_length << ", " << RadiansToDegrees(right_leg_phi_l0.phi)
-            << std::endl; 
+  
   }
   ++step_count;
 }

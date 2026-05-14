@@ -191,11 +191,86 @@ CMakeFiles/wheel_leg_simulate.dir/tools/actuator.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/actuator.cc.s"
 	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\actuator.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\actuator.cc.s
 
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/ekf.cc
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\ekf.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\ekf.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\ekf.cc
+
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.i"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\ekf.cc > CMakeFiles\wheel_leg_simulate.dir\tools\ekf.cc.i
+
+CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.s"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\ekf.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\ekf.cc.s
+
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/lqr_k.cc
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\lqr_k.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\lqr_k.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\lqr_k.cc
+
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.i"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\lqr_k.cc > CMakeFiles\wheel_leg_simulate.dir\tools\lqr_k.cc.i
+
+CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.s"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\lqr_k.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\lqr_k.cc.s
+
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/pid.cc
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\pid.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\pid.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\pid.cc
+
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.i"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\pid.cc > CMakeFiles\wheel_leg_simulate.dir\tools\pid.cc.i
+
+CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.s"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\pid.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\pid.cc.s
+
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/plotter.cc
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\plotter.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\plotter.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\plotter.cc
+
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.i"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\plotter.cc > CMakeFiles\wheel_leg_simulate.dir\tools\plotter.cc.i
+
+CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.s"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\plotter.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\plotter.cc.s
+
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/math_utils.cc
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\math_utils.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\math_utils.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\math_utils.cc
+
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.i"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\math_utils.cc > CMakeFiles\wheel_leg_simulate.dir\tools\math_utils.cc.i
+
+CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.s"
+	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\math_utils.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\math_utils.cc.s
+
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/vmc.cc
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj"
 	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\vmc.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\vmc.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\vmc.cc
 
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.i: cmake_force
@@ -205,21 +280,6 @@ CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.i: cmake_force
 CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.s"
 	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\vmc.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\vmc.cc.s
-
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj: CMakeFiles/wheel_leg_simulate.dir/flags.make
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj: CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj: D:/mujuco_learn/wheel_leg/simulate/tools/phi_l0.cc
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj: CMakeFiles/wheel_leg_simulate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj"
-	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj -MF CMakeFiles\wheel_leg_simulate.dir\tools\phi_l0.cc.obj.d -o CMakeFiles\wheel_leg_simulate.dir\tools\phi_l0.cc.obj -c D:\mujuco_learn\wheel_leg\simulate\tools\phi_l0.cc
-
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.i"
-	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\mujuco_learn\wheel_leg\simulate\tools\phi_l0.cc > CMakeFiles\wheel_leg_simulate.dir\tools\phi_l0.cc.i
-
-CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.s"
-	D:\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\mujuco_learn\wheel_leg\simulate\tools\phi_l0.cc -o CMakeFiles\wheel_leg_simulate.dir\tools\phi_l0.cc.s
 
 # Object files for target wheel_leg_simulate
 wheel_leg_simulate_OBJECTS = \
@@ -231,8 +291,12 @@ wheel_leg_simulate_OBJECTS = \
 "CMakeFiles/wheel_leg_simulate.dir/wheel_leg/wheel_leg_hooks.cc.obj" \
 "CMakeFiles/wheel_leg_simulate.dir/tools/sensor.cc.obj" \
 "CMakeFiles/wheel_leg_simulate.dir/tools/actuator.cc.obj" \
-"CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj" \
-"CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj"
+"CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj" \
+"CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj" \
+"CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj" \
+"CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj" \
+"CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj" \
+"CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj"
 
 # External object files for target wheel_leg_simulate
 wheel_leg_simulate_EXTERNAL_OBJECTS =
@@ -245,15 +309,19 @@ wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/mujoco_ui/simulate.cc.
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/wheel_leg/wheel_leg_hooks.cc.obj
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/sensor.cc.obj
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/actuator.cc.obj
+wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/ekf.cc.obj
+wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/lqr_k.cc.obj
+wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/pid.cc.obj
+wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/plotter.cc.obj
+wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/math_utils.cc.obj
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/vmc.cc.obj
-wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/tools/phi_l0.cc.obj
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/build.make
 wheel_leg_simulate.exe: D:/mujoco-3.5.0/lib/mujoco.lib
 wheel_leg_simulate.exe: D:/glfw-3.4.bin.WIN64/lib-mingw-w64/libglfw3.a
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/linkLibs.rsp
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/objects1.rsp
 wheel_leg_simulate.exe: CMakeFiles/wheel_leg_simulate.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Linking CXX executable wheel_leg_simulate.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=D:\mujuco_learn\wheel_leg\build-win\CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Linking CXX executable wheel_leg_simulate.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\wheel_leg_simulate.dir\link.txt --verbose=$(VERBOSE)
 	D:\Cmake\bin\cmake.exe -E copy_if_different D:/mujoco-3.5.0/bin/mujoco.dll D:/mujuco_learn/wheel_leg/build-win
 
