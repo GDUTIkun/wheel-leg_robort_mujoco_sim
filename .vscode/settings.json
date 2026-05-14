@@ -1,3 +1,21 @@
 {
-    "cmake.sourceDirectory": "D:/mujuco_learn/wheel_leg/simulate"
+  "cmake.sourceDirectory": "D:/mujuco_learn/wheel_leg/simulate",
+  "C_Cpp.default.compilerPath": "D:/mingw64/bin/g++.exe",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/simulate/app",
+    "${workspaceFolder}/simulate/mujoco_ui",
+    "${workspaceFolder}/simulate/wheel_leg",
+    "${workspaceFolder}/simulate/tools",
+    "D:/mujoco-3.5.0/include",
+    "D:/glfw-3.4.bin.WIN64/include"
+  ],
+  "C_Cpp.default.defines": [
+    "NOMINMAX",
+    "WIN32_LEAN_AND_MEAN"
+  ],
+  "code-runner.executorMap": {
+    "cpp": ""
+  },
+  "code-runner.runInTerminal": true
 }

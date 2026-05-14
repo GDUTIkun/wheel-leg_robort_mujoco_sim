@@ -6,31 +6,7 @@
 namespace wheel_leg {
 
 using LqrGain = std::array<std::array<double, 6>, 2>;
-
-enum class LqrJumpState {
-  kNormal,
-  kRetractLeg,
-};
-
-struct LqrLegState {
-  double leg_length;
-  double normal_force;
-  double theta;
-  double theta_rate;
-  LqrJumpState jump_state = LqrJumpState::kNormal;
-};
-
-struct LqrChassisState {
-  double distance;
-  double velocity;
-  double pitch;
-  double pitch_rate;
-};
-
-struct LqrTarget {
-  double distance;
-  double velocity;
-};
+using LqrVector = std::array<double, 6>;
 
 struct LqrTorqueOutput {
   double wheel_torque;
@@ -43,12 +19,10 @@ struct LqrTorqueOutput {
 // Output order matches MATLAB reshape(..., 2, 6): K[row][column].
 LqrGain LqrK(double leg_length);
 
-// Calculates wheel and hip torque from the LQR gain and current state.
-// In flight, wheel torque is zero and hip torque only keeps theta/theta_rate
-// feedback so the leg tends toward vertical.
-LqrTorqueOutput CalcLqrTorque(const LqrLegState& leg,
-                              const LqrChassisState& chassis,
-                              const LqrTarget& target);
+// Calculates wheel and hip torque as: output = -K * (target - states).
+// Vector order: [phi, phi_rate, distance, velocity, pitch, pitch_rate].
+LqrTorqueOutput CalcLqrTorque(double leg_length, const LqrVector& target,
+                              const LqrVector& states);
 
 }  // namespace wheel_leg
 

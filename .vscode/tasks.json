@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "prepare-debug-win",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "taskkill /F /T /IM wheel_leg_simulate.exe >nul 2>nul & taskkill /F /T /IM gdb.exe >nul 2>nul & D:\\Cmake\\bin\\cmake.exe --build build-win"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "Stop stale simulator/debugger processes, then build wheel_leg_simulate."
+    }
+  ]
+}

@@ -28,6 +28,29 @@ JointState ReadJointState(const mjModel* m, const mjData* d,
   return state;
 }
 
+double NormalizeAngleDelta(double angle_delta) {
+  while (angle_delta > kPi) {
+    angle_delta -= 2.0 * kPi;
+  }
+  while (angle_delta < -kPi) {
+    angle_delta += 2.0 * kPi;
+  }
+  return angle_delta;
+}
+
+void UpdatePhiRate(LegKinematics* kinematics, double* previous_phi,
+                   bool* has_previous_phi, double dt) {
+  if (dt <= 0.0 || !*has_previous_phi) {
+    kinematics->phi_rate = 0.0;
+  } else {
+    kinematics->phi_rate =
+        NormalizeAngleDelta(kinematics->phi - *previous_phi) / dt;
+  }
+
+  *previous_phi = kinematics->phi;
+  *has_previous_phi = true;
+}
+
 EulerAngles QuaternionToEuler(const std::array<double, 4>& quat) {
   // MuJoCo framequat sensors return quaternions in w, x, y, z order.
   const double w = quat[0];
@@ -72,6 +95,7 @@ LegKinematics ComputeLegKinematics(double hip_absolute,
   output.calf_absolute = calf_absolute;
   output.leg_length = std::sqrt(x * x + y_clockwise * y_clockwise);
   output.phi = std::atan2(y_clockwise, x);
+  output.phi_rate = 0.0;
   return output;
 }
 
@@ -165,6 +189,11 @@ std::array<double, 3> ReadVectorSensor(const mjModel* m, const mjData* d,
 }
 
 RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
+  static bool has_previous_left_phi = false;
+  static bool has_previous_right_phi = false;
+  static double previous_left_phi = 0.0;
+  static double previous_right_phi = 0.0;
+
   RobotSensorData sensor_data = {};
 
   const std::array<double, 4> base_quat = ReadQuaternionSensor(m, d, "base_quat");
@@ -184,6 +213,10 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
 
   sensor_data.left_leg = AssembleLeftLegState(m, d);
   sensor_data.right_leg = AssembleRightLegState(m, d);
+  UpdatePhiRate(&sensor_data.left_leg.kinematics, &previous_left_phi,
+                &has_previous_left_phi, m->opt.timestep);
+  UpdatePhiRate(&sensor_data.right_leg.kinematics, &previous_right_phi,
+                &has_previous_right_phi, m->opt.timestep);
   return sensor_data;
 }
 
@@ -206,6 +239,8 @@ void PrintSensors(const RobotSensorData& sensor_data) {
             << " wheel=(" << RadiansToDegrees(sensor_data.left_leg.wheel.position)
             << ", " << RadiansToDegrees(sensor_data.left_leg.wheel.velocity) << ")"
             << " phi=" << RadiansToDegrees(sensor_data.left_leg.kinematics.phi)
+            << " phi_rate="
+            << RadiansToDegrees(sensor_data.left_leg.kinematics.phi_rate)
             << " L0=" << sensor_data.left_leg.kinematics.leg_length;
 
   std::cout << " [right]"
@@ -216,6 +251,8 @@ void PrintSensors(const RobotSensorData& sensor_data) {
             << " wheel=(" << RadiansToDegrees(sensor_data.right_leg.wheel.position)
             << ", " << RadiansToDegrees(sensor_data.right_leg.wheel.velocity) << ")"
             << " phi=" << RadiansToDegrees(sensor_data.right_leg.kinematics.phi)
+            << " phi_rate="
+            << RadiansToDegrees(sensor_data.right_leg.kinematics.phi_rate)
             << " L0=" << sensor_data.right_leg.kinematics.leg_length;
   std::cout << std::endl;
 }

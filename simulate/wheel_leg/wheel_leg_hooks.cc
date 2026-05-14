@@ -6,6 +6,7 @@
 #include "math_utils.h"
 #include "pid.h"
 #include "actuator.h"
+#include "lqr_k.h"
 
 #include <algorithm>
 #include <chrono>
@@ -49,22 +50,22 @@ struct KeyboardTargets {
 KeyboardTargets keyboard_targets;
 
 PID_Init_Config_s leg_length_pid_conf = {
-    .Kp = 700,
-    .Ki = 5,
-    .Kd = 10,
-    .MaxOut = 1000,
+    .Kp = 1500,
+    .Ki = 10,
+    .Kd = 30,
+    .MaxOut = 5000,
     .DeadBand = 0.0001f,
     .Improve = static_cast<PID_Improvement_e>(
         PID_ChangingIntegrationRate | PID_DerivativeFilter | PID_Derivative_On_Measurement),
-    .IntegralLimit = 50,
-    .CoefA = 0.005,
-    .CoefB = 0.01,
+    .IntegralLimit = 5000,
+    .CoefA = 0.05,
+    .CoefB = 0.1,
     .Output_LPF_RC = 0.0f,
     .Derivative_LPF_RC = 0.01,
 };
 
 PID_Init_Config_s phi_pid_conf = {
-    .Kp = 15,
+    .Kp = 10,
     .Ki = 0.1,
     .Kd = 0.9,
     .MaxOut = 50,
@@ -168,6 +169,29 @@ void ApplyKeyboardControl(double dt) {
   keyboard_targets.target_distance += keyboard_targets.target_velocity * dt;
 }
 
+LqrVector BuildLqrStates(const LegState& leg,
+                         const RobotSensorData& sensor_data) {
+  return {{
+      leg.kinematics.phi,
+      leg.kinematics.phi_rate,
+      0.0,
+      0.0,
+      sensor_data.base_link.pitch,
+      sensor_data.base_link.pitch_rate,
+  }};
+}
+
+LqrVector BuildLqrTarget(const KeyboardTargets& keyboard_targets) {
+  return {{
+      keyboard_targets.target_phi,
+      0.0,
+      keyboard_targets.target_distance,
+      keyboard_targets.target_velocity,
+      0.0,
+      0.0,
+  }};
+}
+
 }  // namespace
 
 void SetSimulateHandle(mujoco::Simulate* sim) {
@@ -200,6 +224,7 @@ void OnModelLoaded(mjModel* m, mjData* d) {
 }
 
 void BeforeStep(mjModel* m, mjData* d) {
+  static int step_count = 0;
   // Leave d->ctrl untouched here so the built-in simulate UI sliders
   // can directly control actuator torque values.
   if (!pid_initialized) {
@@ -214,47 +239,57 @@ void BeforeStep(mjModel* m, mjData* d) {
   const double target_phi = DegreesToRadians(90.0);
   const double target_leg_length = 0.25;
 
-  float u_phi_r = PIDCalculate(&phi_pid_r, right_leg.phi, target_phi);
+  // float u_phi_r = PIDCalculate(&phi_pid_r, right_leg.phi, target_phi);
   float u_leg_length_r = PIDCalculate(&leglen_pid_r, right_leg.leg_length,
                                      target_leg_length);
-  float u_phi_l = PIDCalculate(&phi_pid_l, left_leg.phi, target_phi);
+  // float u_phi_l = PIDCalculate(&phi_pid_l, left_leg.phi, target_phi);
   float u_leg_length_l = PIDCalculate(&leglen_pid_l, left_leg.leg_length,
                                      target_leg_length); 
-  VmcOutput T_r =  SerialVMC(-u_leg_length_r, u_phi_r, right_leg.leg_length,
+
+  const LqrVector lqr_target = BuildLqrTarget(keyboard_targets);
+  const LqrVector lqr_states_l = BuildLqrStates(sensor_data.left_leg,
+                                                sensor_data);
+  const LqrVector lqr_states_r = BuildLqrStates(sensor_data.right_leg,
+                                                sensor_data);
+  LqrTorqueOutput LQR_L =
+      CalcLqrTorque(left_leg.leg_length, lqr_target, lqr_states_l);
+  LqrTorqueOutput LQR_R =
+      CalcLqrTorque(right_leg.leg_length, lqr_target, lqr_states_r);
+ 
+  VmcOutput T_r =  SerialVMC(-u_leg_length_r, LQR_R.hip_torque, right_leg.leg_length,
                            right_leg.phi, right_leg.hip_absolute,
                            right_leg.calf_absolute);
-  VmcOutput T_l =  SerialVMC(-u_leg_length_l, u_phi_l, left_leg.leg_length,
+  VmcOutput T_l =  SerialVMC(-u_leg_length_l, LQR_L.hip_torque, left_leg.leg_length,
                            left_leg.phi, left_leg.hip_absolute,
                            left_leg.calf_absolute);
+  
   Set_Val(m, d, "right_hip_motor", T_r.joint1_torque);
   Set_Val(m, d, "right_knee_motor", T_r.joint2_torque);
   Set_Val(m, d, "left_hip_motor", T_l.joint1_torque);
   Set_Val(m, d, "left_knee_motor", T_l.joint2_torque);
+  Set_Val(m, d, "right_wheel_motor", -LQR_R.wheel_torque);
+  Set_Val(m, d, "left_wheel_motor", -LQR_L.wheel_torque);
 
-  PlotLines("phi", "Phi Tracking", "%.1f deg",
-            {{"target", RadiansToDegrees(target_phi)},
-             {"current", RadiansToDegrees(right_leg.phi)}});
+  // PlotLines("phi", "Phi Tracking", "%.1f deg",
+  //           {{"target", RadiansToDegrees(target_phi)},
+  //            {"current", RadiansToDegrees(right_leg.phi)}});
 
-  PlotLines("leg_length", "Leg Length Tracking", "%.3f m",
-            {{"target", target_leg_length},
-             {"current", right_leg.leg_length}});
-  PlotLines("keyboard_targets", "Keyboard Targets", "%.3f",
-            {{"target_v", keyboard_targets.target_velocity},
-             {"target_wz", keyboard_targets.target_yaw_rate},
-             {"target_len", keyboard_targets.target_leg_length}});
+  // PlotLines("leg_length", "Leg Length Tracking", "%.3f m",
+  //           {{"target", target_leg_length},
+  //            {"current", right_leg.leg_length}});
+  // PlotLines("keyboard_targets", "Keyboard Targets", "%.3f",
+  //           {{"target_v", keyboard_targets.target_velocity},
+  //            {"target_wz", keyboard_targets.target_yaw_rate},
+  //            {"target_len", keyboard_targets.target_leg_length}});
 
 
-  std::cout << "right_leg_phi_l0: " << right_leg.leg_length << ", "
-            << RadiansToDegrees(right_leg.phi) << ", "
-            << "target_phi: " << RadiansToDegrees(target_phi) << ", "
-            << "target_leg_length: " << target_leg_length << ", "
-            << "target_v: " << keyboard_targets.target_velocity << ", "
-            << "target_wz: " << keyboard_targets.target_yaw_rate << ", "
-            << "u_leg_length_r: " << u_leg_length_r << ", "
-            << "u_phi_r: " << u_phi_r << ", "
-            << "u_leg_length_l: " << u_leg_length_l << ", "
-            << "u_phi_l: " << u_phi_l
-            << std::endl;
+  if (step_count % 120 == 0) {
+    std::cout << RadiansToDegrees(right_leg.phi) << " LQR_R: hip "
+              << LQR_R.hip_torque << ", wheel " << LQR_R.wheel_torque
+              << " | LQR_L: hip " << LQR_L.hip_torque << ", wheel "
+              << LQR_L.wheel_torque << std::endl;
+  }
+  ++step_count;
   (void)m;
   (void)d;
 }

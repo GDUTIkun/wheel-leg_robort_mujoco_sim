@@ -29,6 +29,7 @@ struct LegKinematics {
   double calf_absolute;
   double leg_length;
   double phi;
+  double phi_rate;
 };
 
 struct LegState {

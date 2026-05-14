@@ -6,5 +6,5 @@ CXX_DEFINES = -DNOMINMAX -DWIN32_LEAN_AND_MEAN
 
 CXX_INCLUDES = @CMakeFiles/wheel_leg_simulate.dir/includes_CXX.rsp
 
-CXX_FLAGS = -std=c++17
+CXX_FLAGS = -g -std=c++17
 

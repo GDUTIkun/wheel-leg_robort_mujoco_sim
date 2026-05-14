@@ -189,6 +189,7 @@ CMakeFiles/wheel_leg_simulate.dir/wheel_leg/wheel_leg_hooks.cc.obj: \
  D:/mujuco_learn/wheel_leg/simulate/tools/pid.h \
  D:/mingw64/x86_64-w64-mingw32/include/memory.h \
  D:/mujuco_learn/wheel_leg/simulate/tools/actuator.h \
+ D:/mujuco_learn/wheel_leg/simulate/tools/lqr_k.h \
  D:/mingw64/lib/gcc/x86_64-w64-mingw32/8.1.0/include/c++/algorithm \
  D:/mingw64/lib/gcc/x86_64-w64-mingw32/8.1.0/include/c++/bits/stl_algo.h \
  D:/mingw64/lib/gcc/x86_64-w64-mingw32/8.1.0/include/c++/bits/algorithmfwd.h \
