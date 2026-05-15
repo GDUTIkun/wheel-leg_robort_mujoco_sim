@@ -202,7 +202,7 @@
           <geom type="mesh" mesh="zong_zhuang____right_connect1_1__da_tui_lian_gan_1_1" mass="0.0370" class="right_connect1_default"/>
           <geom type="mesh" mesh="zong_zhuang____right_connect1_1__da_tui_lian_gan_1_dian_kuai__1" mass="0.0110" class="right_connect1_default"/> 
            
-          <body name="right_connect2_body" pos="-0.028 -0.042 0.01225" euler="3.14159 0 0">
+          <body name="right_connect2_body" pos="-0.02785 -0.04153 0.01225" euler="3.14159 0 0">
             <joint name="right_connect2_joint" type="hinge" pos="0 0 0" axis="0 0 1"/>
             <site name="right_connect2_site" pos="-0.10179 -0.14845 0" size="0.02" rgba="0 1 0 1"/>
 

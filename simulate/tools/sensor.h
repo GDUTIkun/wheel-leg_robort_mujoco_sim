@@ -37,6 +37,8 @@ struct LegKinematics {
 };
 
 struct LegState {
+  // Hip/knee/calf positions are absolute leg-plane angles after applying the
+  // calibration offsets. Wheel position remains the wheel encoder angle.
   JointState hip;
   JointState knee;
   JointState wheel;

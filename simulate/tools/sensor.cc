@@ -12,6 +12,7 @@ constexpr double kLeftHipOffsetDeg = 143.944;
 constexpr double kRightHipOffsetDeg = 145.56;
 constexpr double kLeftKneeOffsetDeg = 26.04;
 constexpr double kRightKneeOffsetDeg = 33.843;
+constexpr double kPhiRateLowPassAlpha = 0.95;
 
 struct EulerAngles {
   double roll;
@@ -39,14 +40,20 @@ double NormalizeAngleDelta(double angle_delta) {
 }
 
 void UpdatePhiRate(LegKinematics* kinematics, double* previous_phi,
-                   bool* has_previous_phi, double dt) {
+                   double* filtered_phi_rate, bool* has_previous_phi,
+                   double dt) {
+  double raw_phi_rate = 0.0;
   if (dt <= 0.0 || !*has_previous_phi) {
-    kinematics->phi_rate = 0.0;
+    raw_phi_rate = 0.0;
+    *filtered_phi_rate = 0.0;
   } else {
-    kinematics->phi_rate =
-        NormalizeAngleDelta(kinematics->phi - *previous_phi) / dt;
+    raw_phi_rate = NormalizeAngleDelta(kinematics->phi - *previous_phi) / dt;
+    *filtered_phi_rate =
+        kPhiRateLowPassAlpha * *filtered_phi_rate +
+        (1.0 - kPhiRateLowPassAlpha) * raw_phi_rate;
   }
 
+  kinematics->phi_rate = *filtered_phi_rate;
   *previous_phi = kinematics->phi;
   *has_previous_phi = true;
 }
@@ -113,13 +120,24 @@ LegState AssembleLeftLegState(const mjModel* m, const mjData* d) {
       ReadJointState(m, d, "left_wheel_encoder", "left_wheel_encoder_vel");
   leg.calf = ReadJointState(m, d, "left_calf_encoder", "left_calf_encoder_vel");
 
-  const double hip_absolute = leg.hip.position + DegreesToRadians(kLeftHipOffsetDeg);
+  const JointState raw_hip = leg.hip;
+  const JointState raw_knee = leg.knee;
+
+  const double hip_absolute =
+      raw_hip.position + DegreesToRadians(kLeftHipOffsetDeg);
   const double knee_absolute =
-      leg.hip.position + leg.knee.position + DegreesToRadians(kLeftKneeOffsetDeg);
+      raw_hip.position + raw_knee.position +
+      DegreesToRadians(kLeftKneeOffsetDeg);
   const double calf_absolute =
-      kPi - DegreesToRadians(kLeftHipOffsetDeg) + leg.knee.position +
+      kPi - DegreesToRadians(kLeftHipOffsetDeg) + raw_knee.position +
       DegreesToRadians(kLeftKneeOffsetDeg);
 
+  leg.hip.position = hip_absolute;
+  leg.hip.velocity = raw_hip.velocity;
+  leg.knee.position = knee_absolute;
+  leg.knee.velocity = raw_hip.velocity + raw_knee.velocity;
+  leg.calf.position = calf_absolute;
+  leg.calf.velocity = raw_knee.velocity;
   leg.kinematics =
       ComputeLegKinematics(hip_absolute, knee_absolute, calf_absolute);
   return leg;
@@ -135,14 +153,24 @@ LegState AssembleRightLegState(const mjModel* m, const mjData* d) {
   leg.calf =
       ReadJointState(m, d, "right_calf_encoder", "right_calf_encoder_vel");
 
+  const JointState raw_hip = leg.hip;
+  const JointState raw_knee = leg.knee;
+
   const double hip_absolute =
-      leg.hip.position + DegreesToRadians(kRightHipOffsetDeg);
+      raw_hip.position + DegreesToRadians(kRightHipOffsetDeg);
   const double knee_absolute =
-      leg.hip.position + leg.knee.position + DegreesToRadians(kRightKneeOffsetDeg);
+      raw_hip.position + raw_knee.position +
+      DegreesToRadians(kRightKneeOffsetDeg);
   const double calf_absolute =
-      kPi - DegreesToRadians(kRightHipOffsetDeg) + leg.knee.position +
+      kPi - DegreesToRadians(kRightHipOffsetDeg) + raw_knee.position +
       DegreesToRadians(kRightKneeOffsetDeg);
 
+  leg.hip.position = hip_absolute;
+  leg.hip.velocity = raw_hip.velocity;
+  leg.knee.position = knee_absolute;
+  leg.knee.velocity = raw_hip.velocity + raw_knee.velocity;
+  leg.calf.position = calf_absolute;
+  leg.calf.velocity = raw_knee.velocity;
   leg.kinematics =
       ComputeLegKinematics(hip_absolute, knee_absolute, calf_absolute);
   return leg;
@@ -199,6 +227,8 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
   static bool has_previous_right_phi = false;
   static double previous_left_phi = 0.0;
   static double previous_right_phi = 0.0;
+  static double filtered_left_phi_rate = 0.0;
+  static double filtered_right_phi_rate = 0.0;
   static double base_forward_distance = 0.0;
 
   RobotSensorData sensor_data = {};
@@ -230,9 +260,9 @@ RobotSensorData AssembleSensorData(const mjModel* m, const mjData* d) {
   sensor_data.left_leg = AssembleLeftLegState(m, d);
   sensor_data.right_leg = AssembleRightLegState(m, d);
   UpdatePhiRate(&sensor_data.left_leg.kinematics, &previous_left_phi,
-                &has_previous_left_phi, dt);
+                &filtered_left_phi_rate, &has_previous_left_phi, dt);
   UpdatePhiRate(&sensor_data.right_leg.kinematics, &previous_right_phi,
-                &has_previous_right_phi, dt);
+                &filtered_right_phi_rate, &has_previous_right_phi, dt);
   return sensor_data;
 }
 
